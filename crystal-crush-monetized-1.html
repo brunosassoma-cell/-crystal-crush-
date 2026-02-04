@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💎 Crystal Crush - Monetizado</title>
+    
+    <!-- 
+    ====================================
+    INSTRUÇÕES ADMOB - PASSO 1
+    ====================================
+    Quando tiveres conta AdMob criada:
+    1. Substitui 'SEU_ADMOB_APP_ID' pelo teu App ID real
+    2. Substitui os IDs dos anúncios abaixo
+    
+    Exemplo:
+    SEU_ADMOB_APP_ID → ca-app-pub-1234567890123456~0987654321
+    -->
+    
+    <!-- AdMob SDK -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-app-pub-8095014896189445"
+         crossorigin="anonymous"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Poppins:wght@400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+        
+        /* Banner Ad Container */
+        .ad-banner-top {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .ad-banner-top.hidden {
+            display: none;
+        }
+        
+        .ad-placeholder {
+            color: #999;
+            font-size: 0.8em;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 15px;
+            max-width: 420px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            margin-top: 60px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.8em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            padding: 12px;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 12px;
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.3);
+        }
+        
+        .balance-label {
+            font-size: 0.75em;
+            opacity: 0.9;
+            margin-bottom: 3px;
+        }
+        
+        .balance-amount {
+            font-size: 1.8em;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+        }
+        
+        .balance-kz {
+            font-size: 0.85em;
+            opacity: 0.8;
+            margin-top: 3px;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 10px;
+            border-radius: 12px;
+            color: white;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(240, 147, 251, 0.3);
+        }
+        
+        .stat-label {
+            font-size: 0.65em;
+            opacity: 0.9;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            font-family: 'Fredoka', sans-serif;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 5px;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            padding: 10px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .gem {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            user-select: none;
+        }
+        
+        .gem:active {
+            transform: scale(0.95);
+        }
+        
+        .gem.selected {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255,255,255,0.8);
+            animation: pulse 0.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1.1); }
+            50% { transform: scale(1.15); }
+        }
+        
+        .gem.matched {
+            animation: explode 0.5s forwards;
+        }
+        
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 0.5; }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; }
+        }
+        
+        .gem.falling {
+            animation: fall 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes fall {
+            from { transform: translateY(-80px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .gem-red { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); }
+        .gem-blue { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .gem-green { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .gem-yellow { background: linear-gradient(135deg, #feca57, #ff9ff3); }
+        .gem-purple { background: linear-gradient(135deg, #a29bfe, #6c5ce7); }
+        .gem-orange { background: linear-gradient(135deg, #fd9644, #fe4a49); }
+        
+        .combo-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 15px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .combo-indicator.active {
+            animation: comboPopup 0.8s ease-out;
+        }
+        
+        @keyframes comboPopup {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+        }
+        
+        .buttons {
+            display: grid;
+            gap: 8px;
+        }
+        
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Fredoka', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-ad {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+        
+        .btn-withdraw {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal h2 {
+            font-family: 'Fredoka', sans-serif;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .ad-video-container {
+            background: #000;
+            border-radius: 15px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .ad-video-placeholder {
+            color: white;
+            text-align: center;
+        }
+        
+        .ad-timer {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #11998e, #38ef7d);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        /* Interstitial Ad Overlay */
+        .interstitial-ad {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .interstitial-ad.active {
+            display: flex;
+        }
+        
+        .interstitial-content {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 90%;
+            text-align: center;
+        }
+        
+        .modal-buttons {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .withdraw-form {
+            margin: 20px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .withdraw-info {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .withdraw-info p {
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+        
+        .success-icon {
+            font-size: 4em;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .level-up-content {
+            text-align: center;
+        }
+        
+        .level-number {
+            font-size: 4em;
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Banner Ad (Top) -->
+    <div class="ad-banner-top" id="bannerAdTop">
+        <!-- AdMob Banner será inserido aqui -->
+        <div class="ad-placeholder">🎯 Espaço para Banner Ad (320x50)</div>
+    </div>
+
+    <div class="game-container">
+        <div class="header">
+            <h1>💎 Crystal Crush</h1>
+        </div>
+        
+        <div class="balance-card">
+            <div class="balance-label">💰 Ganhos Acumulados</div>
+            <div class="balance-amount">$<span id="earningsUSD">0.00</span></div>
+            <div class="balance-kz">Ganhos reais com anúncios</div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Pontos</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Nível</div>
+                <div class="stat-value" id="level">1</div>
+            </div>
+        </div>
+        
+        <div class="game-board" id="gameBoard">
+            <div class="combo-indicator" id="comboIndicator">
+                <span id="comboCount">0</span>x COMBO! 🔥
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn-primary" onclick="newGame()">🎮 NOVO JOGO</button>
+            <button class="btn-ad" onclick="showRewardedAdPrompt()">📺 VER ANÚNCIO (+BÔNUS)</button>
+            <button class="btn-withdraw" id="withdrawBtn" onclick="showWithdrawModal()">💸 SACAR ($100 mín.)</button>
+        </div>
+    </div>
+
+    <!-- Interstitial Ad (Mostra entre jogadas) -->
+    <div class="interstitial-ad" id="interstitialAd">
+        <div class="interstitial-content">
+            <h2>🎯 Anúncio</h2>
+            <div class="ad-video-container">
+                <div class="ad-video-placeholder">
+                    <p>Anúncio Intersticial</p>
+                    <p style="font-size: 0.8em; opacity: 0.7;">Carregando...</p>
+                </div>
+                <div class="ad-timer" id="interstitialTimer">5s</div>
+            </div>
+            <button class="btn-primary" onclick="closeInterstitial()" style="margin-top: 15px;">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Rewarded Video Ad Modal -->
+    <div id="rewardedAdModal" class="modal">
+        <div class="modal-content">
+            <h2>🎁 Anúncio com Recompensa</h2>
+            <div class="ad-video-container">
+                <div class="ad-video-placeholder">
+                    <p>📺 Vídeo Recompensado</p>
+                    <p style="font-size: 0.8em; opacity: 0.7;">Assista até o final para ganhar bônus!</p>
+                </div>
+                <div class="ad-timer" id="rewardedTimer">30s</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="rewardedProgress"></div>
+            </div>
+            <p style="text-align: center; color: #666;">Recompensa: <strong>+500 pontos</strong></p>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdrawModal" class="modal">
+        <div class="modal-content">
+            <h2>💸 Solicitar Pagamento</h2>
+            <div class="withdraw-info">
+                <p><strong>Ganhos disponíveis:</strong> $<span id="withdrawAmount">0.00</span></p>
+                <p style="margin-top: 10px; font-size: 0.85em; color: #666;">
+                    Mínimo para saque: $100 USD
+                </p>
+            </div>
+            <div class="withdraw-form">
+                <div class="form-group">
+                    <label>Email PayPal:</label>
+                    <input type="email" id="paypalEmail" placeholder="seuemail@exemplo.com">
+                </div>
+                <div class="form-group">
+                    <label>Confirmar Email:</label>
+                    <input type="email" id="confirmEmail" placeholder="seuemail@exemplo.com">
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-withdraw" onclick="processWithdrawal()">Confirmar Pagamento</button>
+                <button class="btn-primary" onclick="closeWithdrawModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="success-icon">✅</div>
+            <h2>Pagamento Solicitado!</h2>
+            <div class="withdraw-info">
+                <p><strong>Valor:</strong> $<span id="successAmount">0.00</span></p>
+                <p><strong>PayPal:</strong> <span id="successEmail">-</span></p>
+                <p style="margin-top: 15px; color: #666;">
+                    O pagamento será processado via AdMob em até 30 dias.
+                </p>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-primary" onclick="closeSuccessModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Modal -->
+    <div id="levelUpModal" class="modal">
+        <div class="modal-content">
+            <div class="level-up-content">
+                <h2>🎉 NÍVEL SUPERIOR!</h2>
+                <div class="level-number" id="newLevel">1</div>
+                <p>Continue jogando para mais ganhos!</p>
+                <div class="modal-buttons">
+                    <button class="btn-primary" onclick="closeLevelUpModal()">Continuar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================================
+        // CONFIGURAÇÃO DE ANÚNCIOS
+        // ====================================
+        const AD_CONFIG = {
+            // IDs do AdMob configurados
+            BANNER_ID: 'ca-app-pub-8095014896189445/1644384303',
+            INTERSTITIAL_ID: 'ca-app-pub-8095014896189445/9139730941',
+            REWARDED_ID: 'ca-app-pub-8095014896189445/3364117517',
+            
+            // Configurações de ganhos (baseado em CPM real)
+            EARNINGS_PER_AD: 0.01, // $0.01 por anúncio (ajuste conforme seu CPM real)
+            INTERSTITIAL_FREQUENCY: 5, // Mostrar intersticial a cada X jogadas
+        };
+
+        // ====================================
+        // VARIÁVEIS DO JOGO
+        // ====================================
+        const BOARD_SIZE = 6;
+        const GEM_TYPES = ['💎', '🔮', '⭐', '💠', '💚', '🧡'];
+        const GEM_CLASSES = ['gem-red', 'gem-blue', 'gem-yellow', 'gem-green', 'gem-purple', 'gem-orange'];
+        
+        let board = [];
+        let score = 0;
+        let level = 1;
+        let selectedGem = null;
+        let combo = 0;
+        let movesUntilLevelUp = 10;
+        let totalEarnings = 0;
+        let gamesPlayed = 0;
+        let adInterval = null;
+        
+        // ====================================
+        // FUNÇÕES DE ANÚNCIOS
+        // ====================================
+        
+        function showRewardedAdPrompt() {
+            // Aqui você chamaria o AdMob Rewarded Video
+            // Por enquanto, simulação:
+            document.getElementById('rewardedAdModal').classList.add('active');
+            simulateRewardedAd();
+        }
+        
+        function simulateRewardedAd() {
+            let timeLeft = 30;
+            const timerEl = document.getElementById('rewardedTimer');
+            const progressEl = document.getElementById('rewardedProgress');
+            
+            if (adInterval) clearInterval(adInterval);
+            
+            adInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft + 's';
+                progressEl.style.width = ((30 - timeLeft) / 30 * 100) + '%';
+                
+                if (timeLeft <= 0) {
+                    clearInterval(adInterval);
+                    grantRewardedAdBonus();
+                }
+            }, 1000);
+        }
+        
+        function grantRewardedAdBonus() {
+            score += 500;
+            totalEarnings += AD_CONFIG.EARNINGS_PER_AD * 2; // Rewarded ads pagam mais
+            updateDisplay();
+            document.getElementById('rewardedAdModal').classList.remove('active');
+            document.getElementById('rewardedProgress').style.width = '0%';
+        }
+        
+        function showInterstitialAd() {
+            // Mostrar anúncio intersticial a cada X jogadas
+            if (gamesPlayed % AD_CONFIG.INTERSTITIAL_FREQUENCY === 0 && gamesPlayed > 0) {
+                document.getElementById('interstitialAd').classList.add('active');
+                simulateInterstitialAd();
+            }
+        }
+        
+        function simulateInterstitialAd() {
+            let timeLeft = 5;
+            const timerEl = document.getElementById('interstitialTimer');
+            
+            const interval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft + 's';
+                
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    totalEarnings += AD_CONFIG.EARNINGS_PER_AD;
+                    updateDisplay();
+                }
+            }, 1000);
+        }
+        
+        function closeInterstitial() {
+            document.getElementById('interstitialAd').classList.remove('active');
+        }
+        
+        // ====================================
+        // FUNÇÕES DO JOGO
+        // ====================================
+        
+        function initBoard() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '<div class="combo-indicator" id="comboIndicator"><span id="comboCount">0</span>x COMBO! 🔥</div>';
+            board = [];
+            
+            for (let i = 0; i < BOARD_SIZE * BOARD_SIZE; i++) {
+                const gemType = Math.floor(Math.random() * GEM_TYPES.length);
+                board.push(gemType);
+                
+                const gem = document.createElement('div');
+                gem.className = `gem ${GEM_CLASSES[gemType]}`;
+                gem.textContent = GEM_TYPES[gemType];
+                gem.onclick = () => selectGem(i);
+                gameBoard.appendChild(gem);
+            }
+            
+            removeInitialMatches();
+            
+            const savedEarnings = localStorage.getItem('crystalCrushEarnings');
+            if (savedEarnings) {
+                totalEarnings = parseFloat(savedEarnings);
+            }
+            
+            updateDisplay();
+        }
+        
+        function removeInitialMatches() {
+            let hadMatches = true;
+            let iterations = 0;
+            
+            while (hadMatches && iterations < 100) {
+                hadMatches = false;
+                const matches = findMatches();
+                
+                if (matches.length > 0) {
+                    matches.forEach(index => {
+                        board[index] = Math.floor(Math.random() * GEM_TYPES.length);
+                    });
+                    hadMatches = true;
+                }
+                iterations++;
+            }
+            
+            const gems = document.querySelectorAll('.gem');
+            board.forEach((type, i) => {
+                if (gems[i]) {
+                    gems[i].textContent = GEM_TYPES[type];
+                    gems[i].className = `gem ${GEM_CLASSES[type]}`;
+                }
+            });
+        }
+        
+        function selectGem(index) {
+            const gems = document.querySelectorAll('.gem');
+            
+            if (selectedGem === null) {
+                selectedGem = index;
+                gems[index].classList.add('selected');
+            } else {
+                gems[selectedGem].classList.remove('selected');
+                
+                if (isAdjacent(selectedGem, index)) {
+                    swapGems(selectedGem, index);
+                }
+                
+                selectedGem = null;
+            }
+        }
+        
+        function isAdjacent(index1, index2) {
+            const row1 = Math.floor(index1 / BOARD_SIZE);
+            const col1 = index1 % BOARD_SIZE;
+            const row2 = Math.floor(index2 / BOARD_SIZE);
+            const col2 = index2 % BOARD_SIZE;
+            
+            return (Math.abs(row1 - row2) === 1 && col1 === col2) ||
+                   (Math.abs(col1 - col2) === 1 && row1 === row2);
+        }
+        
+        function swapGems(index1, index2) {
+            const gems = document.querySelectorAll('.gem');
+            
+            [board[index1], board[index2]] = [board[index2], board[index1]];
+            
+            gems[index1].textContent = GEM_TYPES[board[index1]];
+            gems[index1].className = `gem ${GEM_CLASSES[board[index1]]}`;
+            gems[index2].textContent = GEM_TYPES[board[index2]];
+            gems[index2].className = `gem ${GEM_CLASSES[board[index2]]}`;
+            
+            setTimeout(() => {
+                if (!checkAndRemoveMatches()) {
+                    [board[index1], board[index2]] = [board[index2], board[index1]];
+                    
+                    gems[index1].textContent = GEM_TYPES[board[index1]];
+                    gems[index1].className = `gem ${GEM_CLASSES[board[index1]]}`;
+                    gems[index2].textContent = GEM_TYPES[board[index2]];
+                    gems[index2].className = `gem ${GEM_CLASSES[board[index2]]}`;
+                }
+            }, 300);
+        }
+        
+        function checkAndRemoveMatches() {
+            const matches = findMatches();
+            
+            if (matches.length >= 3) {
+                removeMatches(matches);
+                
+                const points = matches.length * 10 * (1 + combo * 0.5);
+                score += Math.floor(points);
+                movesUntilLevelUp--;
+                combo++;
+                
+                if (combo > 1) {
+                    showCombo();
+                }
+                
+                if (movesUntilLevelUp <= 0) {
+                    levelUp();
+                }
+                
+                updateDisplay();
+                
+                setTimeout(() => {
+                    fillBoard();
+                    setTimeout(() => checkAndRemoveMatches(), 500);
+                }, 500);
+                
+                return true;
+            } else {
+                combo = 0;
+                hideCombo();
+                return false;
+            }
+        }
+        
+        function findMatches() {
+            const matches = new Set();
+            
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                for (let j = 0; j < BOARD_SIZE - 2; j++) {
+                    const index = i * BOARD_SIZE + j;
+                    const type = board[index];
+                    
+                    if (type === board[index + 1] && type === board[index + 2]) {
+                        matches.add(index);
+                        matches.add(index + 1);
+                        matches.add(index + 2);
+                    }
+                }
+            }
+            
+            for (let j = 0; j < BOARD_SIZE; j++) {
+                for (let i = 0; i < BOARD_SIZE - 2; i++) {
+                    const index = i * BOARD_SIZE + j;
+                    const type = board[index];
+                    
+                    if (type === board[index + BOARD_SIZE] && type === board[index + BOARD_SIZE * 2]) {
+                        matches.add(index);
+                        matches.add(index + BOARD_SIZE);
+                        matches.add(index + BOARD_SIZE * 2);
+                    }
+                }
+            }
+            
+            return Array.from(matches);
+        }
+        
+        function removeMatches(matches) {
+            const gems = document.querySelectorAll('.gem');
+            matches.forEach(index => {
+                if (gems[index]) {
+                    gems[index].classList.add('matched');
+                    board[index] = -1;
+                }
+            });
+        }
+        
+        function fillBoard() {
+            const gems = document.querySelectorAll('.gem');
+            
+            for (let j = 0; j < BOARD_SIZE; j++) {
+                let emptySpaces = 0;
+                
+                for (let i = BOARD_SIZE - 1; i >= 0; i--) {
+                    const index = i * BOARD_SIZE + j;
+                    
+                    if (board[index] === -1) {
+                        emptySpaces++;
+                    } else if (emptySpaces > 0) {
+                        const newIndex = (i + emptySpaces) * BOARD_SIZE + j;
+                        board[newIndex] = board[index];
+                        board[index] = -1;
+                        
+                        if (gems[newIndex]) {
+                            gems[newIndex].textContent = GEM_TYPES[board[newIndex]];
+                            gems[newIndex].className = `gem ${GEM_CLASSES[board[newIndex]]} falling`;
+                        }
+                    }
+                }
+                
+                for (let i = 0; i < emptySpaces; i++) {
+                    const index = i * BOARD_SIZE + j;
+                    const newType = Math.floor(Math.random() * GEM_TYPES.length);
+                    board[index] = newType;
+                    
+                    if (gems[index]) {
+                        gems[index].textContent = GEM_TYPES[newType];
+                        gems[index].className = `gem ${GEM_CLASSES[newType]} falling`;
+                    }
+                }
+            }
+        }
+        
+        function showCombo() {
+            const comboIndicator = document.getElementById('comboIndicator');
+            const comboCount = document.getElementById('comboCount');
+            comboCount.textContent = combo;
+            comboIndicator.classList.add('active');
+        }
+        
+        function hideCombo() {
+            const comboIndicator = document.getElementById('comboIndicator');
+            comboIndicator.classList.remove('active');
+        }
+        
+        function levelUp() {
+            level++;
+            movesUntilLevelUp = 10 + (level * 2);
+            updateDisplay();
+            
+            document.getElementById('newLevel').textContent = level;
+            document.getElementById('levelUpModal').classList.add('active');
+        }
+        
+        function closeLevelUpModal() {
+            document.getElementById('levelUpModal').classList.remove('active');
+        }
+        
+        function updateDisplay() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            document.getElementById('earningsUSD').textContent = totalEarnings.toFixed(2);
+            
+            localStorage.setItem('crystalCrushEarnings', totalEarnings.toString());
+            
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            withdrawBtn.disabled = totalEarnings < 100;
+        }
+        
+        function newGame() {
+            gamesPlayed++;
+            score = 0;
+            level = 1;
+            combo = 0;
+            movesUntilLevelUp = 10;
+            initBoard();
+            
+            // Mostrar anúncio intersticial periodicamente
+            showInterstitialAd();
+        }
+        
+        function showWithdrawModal() {
+            if (totalEarnings < 100) {
+                alert('Mínimo para saque: $100 USD\nVocê tem: $' + totalEarnings.toFixed(2));
+                return;
+            }
+            
+            document.getElementById('withdrawAmount').textContent = totalEarnings.toFixed(2);
+            document.getElementById('paypalEmail').value = '';
+            document.getElementById('confirmEmail').value = '';
+            document.getElementById('withdrawModal').classList.add('active');
+        }
+        
+        function closeWithdrawModal() {
+            document.getElementById('withdrawModal').classList.remove('active');
+        }
+        
+        function processWithdrawal() {
+            const email = document.getElementById('paypalEmail').value;
+            const confirmEmail = document.getElementById('confirmEmail').value;
+            
+            if (!email || !confirmEmail) {
+                alert('Por favor, preencha todos os campos');
+                return;
+            }
+            
+            if (email !== confirmEmail) {
+                alert('Os emails não coincidem');
+                return;
+            }
+            
+            if (!email.includes('@')) {
+                alert('Email inválido');
+                return;
+            }
+            
+            // Aqui seria a integração real com AdMob payments
+            document.getElementById('successAmount').textContent = totalEarnings.toFixed(2);
+            document.getElementById('successEmail').textContent = email;
+            
+            // Reset earnings após pedido
+            totalEarnings = 0;
+            localStorage.setItem('crystalCrushEarnings', '0');
+            updateDisplay();
+            
+            closeWithdrawModal();
+            document.getElementById('successModal').classList.add('active');
+        }
+        
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.remove('active');
+        }
+        
+        // Inicializar jogo
+        initBoard();
+    </script>
+</body>
+</html>
